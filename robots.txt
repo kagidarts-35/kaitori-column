@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://kagidarts-35.github.io/kaitori-column/sitemap.xml
