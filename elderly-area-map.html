@@ -10,8 +10,17 @@
   header { background:#7a1f1f; color:#fff; padding:12px 18px; }
   header h1 { margin:0; font-size:19px; }
   header p { margin:4px 0 0; font-size:12px; opacity:.9; }
-  #layout { display:flex; height: calc(100vh - 76px); }
-  #side { width: 350px; min-width: 300px; overflow-y:auto; background:#fff; border-right:1px solid #ddd; padding:12px 14px; }
+  #layout { display:flex; height: calc(100vh - 76px); position:relative; }
+  #side { width: 350px; min-width: 300px; flex-shrink:0; overflow-y:auto; background:#fff; border-right:1px solid #ddd; padding:12px 14px; transition: margin-left .35s ease; }
+  #layout.closed #side { margin-left: -352px; }
+  #paneltoggle { position:absolute; left:10px; top:12px; z-index:6; border:1px solid #7a1f1f; background:#7a1f1f; color:#fff; border-radius:16px; padding:6px 12px; font-size:13px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  @media (max-width: 768px) {
+    header { padding:10px 12px; }
+    header h1 { font-size:16px; }
+    header p { font-size:11px; }
+    #side { width: min(320px, 86vw); min-width: 0; }
+    footer { padding:8px 12px; }
+  }
   #mapwrap { flex:1; position:relative; background:#eef1ea; }
   svg { width:100%; height:100%; display:block; cursor:grab; }
   svg:active { cursor:grabbing; }
@@ -61,9 +70,10 @@
     <h2>凡例（高齢化率）</h2>
     <div class="legend" id="legend"></div>
     <h2>使い方</h2>
-    <p class="note">地図はドラッグで移動、ホイール／右上のボタンで拡大・縮小できます。店舗を選ぶと、その店舗の円と推奨エリア トップ10が表示されます。「全店舗」では全店の円と各店トップ3を表示します。対象半径（1km／2km／3km）を切り替えると、円・色分け・推奨エリアが連動します。町名ラベルはチェックで表示／非表示を切り替えでき、店舗選択時は圏内の町名が、「全店舗」では拡大したときに表示されます（太字・赤字は推奨エリア）。店舗名・最寄り駅（白い四角の「駅」マーク）・鉄道路線（グレーの線）は常時表示され、背景の大きな薄い文字は市区町村名です。</p>
+    <p class="note">地図はドラッグで移動、ホイール／右上のボタンで拡大・縮小できます。店舗を選ぶと、その店舗の円と推奨エリア トップ10が表示されます。「全店舗」では全店の円と各店トップ3を表示します。対象半径（1km／2km／3km）を切り替えると、円・色分け・推奨エリアが連動します。町名ラベルはチェックで表示／非表示を切り替えでき、店舗選択時は圏内の町名が、「全店舗」では拡大したときに表示されます（太字・赤字は推奨エリア）。店舗名・最寄り駅（白い四角の「駅」マーク）・鉄道路線（グレーの線）は常時表示され、背景の大きな薄い文字は市区町村名です。地図左上のボタンでこの選択パネルを畳むと、地図を全幅で表示できます（スマホでは最初から畳んだ状態で表示されます）。</p>
   </div>
   <div id="mapwrap">
+    <button id="paneltoggle" title="選択パネルを開く／閉じる">◀ パネルを閉じる</button>
     <div class="zoomctl">
       <button id="zin" title="拡大">＋</button>
       <button id="zout" title="縮小">－</button>
@@ -469,6 +479,16 @@ function selectFeature(key, pan){
   renderSide();
 }
 window.addEventListener('resize', () => { const v = currentView(); setView(v.x + v.w/2, v.y + v.h/2, v.w); });
+// ---- 選択パネルの開閉 ----
+const layoutEl = document.getElementById('layout');
+const panelBtn = document.getElementById('paneltoggle');
+function setPanel(open){
+  layoutEl.classList.toggle('closed', !open);
+  panelBtn.textContent = open ? '◀ パネルを閉じる' : '▶ 店舗・条件を選ぶ';
+  panelBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+panelBtn.addEventListener('click', () => setPanel(layoutEl.classList.contains('closed')));
+if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) setPanel(false);
 selectStore('all');
 </script>
 </body>
